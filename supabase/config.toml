@@ -1,0 +1,6 @@
+# Settings for the Supabase command-line tool (used when deploying the server functions).
+[functions.stripe-webhook]
+verify_jwt = false
+
+[functions.create-checkout]
+verify_jwt = false
