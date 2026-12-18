@@ -19,7 +19,9 @@ export function AuthProvider({ children }) {
         supabase.from('batch_tutors').select('batch_id').eq('tutor_id', p.id),
         supabase.from('tutor_permissions').select('*').eq('tutor_id', p.id).maybeSingle(),
       ]);
-      setStaff({ batchIds: (bt || []).map((x) => x.batch_id), perms: perms || { library: false, upload: false, zoom: false, roster: false, tasks: false } });
+      const ids = (bt || []).map((x) => x.batch_id);
+      const { data: bn } = ids.length ? await supabase.from('batches').select('id,name').in('id', ids) : { data: [] };
+      setStaff({ batchIds: ids, batchNames: (bn || []).map((x) => x.name), perms: perms || { library: false, upload: false, zoom: false, roster: false, tasks: false } });
     } else {
       setStaff({ batchIds: [], perms: null });
     }

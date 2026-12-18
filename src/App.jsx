@@ -2,8 +2,6 @@ import React, { useEffect } from 'react';
 import { RouterProvider, match, navigate, useLocation } from './lib/router.jsx';
 import { AuthProvider } from './lib/auth.jsx';
 import { isConfigured } from './lib/supabase.js';
-import SiteHeader from './components/SiteHeader.jsx';
-import SiteFooter from './components/SiteFooter.jsx';
 import Home from './pages/Home.jsx';
 import Login from './pages/auth/Login.jsx';
 import Signup from './pages/auth/Signup.jsx';
@@ -14,6 +12,8 @@ import EnrollSuccess from './pages/EnrollSuccess.jsx';
 import Consultation from './pages/Consultation.jsx';
 import Booking from './pages/Booking.jsx';
 import Portal from './pages/portal/Portal.jsx';
+import ProtoShell from './pages/proto/ProtoShell.jsx';
+import { PkCardPage, PkLink, S } from './pages/proto/pk.jsx';
 
 const TITLES = {
   '/': 'French with Kohli | TEF-TCF Canada in 8 months', '/login': 'Log in · French with Kohli', '/signup': 'Create account · French with Kohli',
@@ -21,7 +21,7 @@ const TITLES = {
 };
 
 function NotFound() {
-  return <main className="page"><div className="wrap narrow"><div className="auth-card"><h1>Page not found</h1><p>This page doesn't exist.</p><a className="btn btn-dark" href="/">Go to the homepage</a></div></div></main>;
+  return <PkCardPage title="Page not found" intro="This page doesn't exist."><p style={S.small}><PkLink to="/">Go to the homepage</PkLink></p></PkCardPage>;
 }
 
 function Routes() {
@@ -41,7 +41,7 @@ function Routes() {
   else if (path === '/consultation') page = <Consultation />;
   else if ((m = match('/booking/:token', path))) page = <Booking token={m.token} />;
   else page = <NotFound />;
-  return <><SiteHeader />{page}<SiteFooter /></>;
+  return <ProtoShell>{page}</ProtoShell>; // same page frame as the approved prototype
 }
 
 export default function App() {

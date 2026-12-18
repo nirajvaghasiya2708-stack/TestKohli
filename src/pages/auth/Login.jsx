@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, navigate, useQueryParam } from '../../lib/router.jsx';
 import { supabase } from '../../lib/supabase.js';
 import { useAuth } from '../../lib/auth.jsx';
-import { Alert, Button, Field } from '../../components/ui.jsx';
+import { PkCardPage, PkField, PkLink, PkPrimary, S } from '../proto/pk.jsx';
 
 export const safeNext = (n, fallback = '/portal') => (n && n.startsWith('/') && !n.startsWith('//') ? n : fallback);
 
@@ -24,21 +24,16 @@ export default function Login() {
       : /rate|too many/i.test(error.message) ? 'Too many tries. Please wait a few minutes and try again.'
       : 'Incorrect email or password.');
   };
+  // Same markup and styles as the prototype's "Log in to your portal" screen.
   return (
-    <main className="page"><div className="wrap narrow">
-      <form className="auth-card" onSubmit={submit} noValidate>
-        <h1>Log in</h1>
-        <p className="muted">Students, tutors and admins all log in here.</p>
-        {confirmed ? <Alert kind="success">Your email is confirmed. You can log in now.</Alert> : null}
-        <Field label="Email" type="email" autoComplete="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} />
-        <Field label="Password" type="password" autoComplete="current-password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} />
-        <Alert kind="error">{err}</Alert>
-        <Button type="submit" size="lg" busy={busy}>Log in</Button>
-        <div className="row-between small">
-          <Link to="/forgot-password" className="link">Forgot your password?</Link>
-          <Link to={`/signup?next=${encodeURIComponent(next)}`} className="link">Create a student account</Link>
-        </div>
-      </form>
-    </div></main>
+    <PkCardPage title="Log in to your portal" intro="Students and teachers use the same login." onSubmit={submit}>
+      {confirmed ? <p role="status" style={S.ok}>Your email is confirmed. You can log in now.</p> : null}
+      <PkField label="Email" type="email" value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} autoComplete="username" placeholder="you@example.com" />
+      <PkField label="Password" type="password" value={f.password} onChange={(e) => setF({ ...f, password: e.target.value })} autoComplete="current-password" />
+      {err ? <p role="alert" style={S.err}>{err}</p> : null}
+      <PkPrimary busy={busy}>Log in</PkPrimary>
+      <p style={S.small}>New student? <PkLink to="/enroll">Enroll in a course</PkLink> · <PkLink to={`/signup?next=${encodeURIComponent(next)}`}>Create an account</PkLink></p>
+      <p style={{ ...S.small, marginTop: '-12px' }}><PkLink to="/forgot-password">Forgot your password?</PkLink></p>
+    </PkCardPage>
   );
 }

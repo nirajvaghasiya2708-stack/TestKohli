@@ -16,20 +16,26 @@ export function useStaffBatches() {
   }, [profile?.id, isAdmin, staff.batchIds.join(',')]);
 }
 
-/** Remembers the selected batch across tabs. */
+/** Remembers the selected batch across tabs. The BATCH menu at the top of the portal changes it for every screen. */
 export function useBatchChoice(batches) {
-  const [id, setId] = useState(() => { try { return localStorage.getItem('fwk-batch') || ''; } catch { return ''; } });
+  const read = () => { try { return localStorage.getItem('fwk-batch') || ''; } catch { return ''; } };
+  const [id, setId] = useState(read);
+  useEffect(() => {
+    const on = () => setId(read());
+    window.addEventListener('fwk-batch', on);
+    return () => window.removeEventListener('fwk-batch', on);
+  }, []);
   useEffect(() => {
     if (!batches?.length) return;
     if (!batches.some((b) => b.id === id)) setId(batches[0].id);
   }, [batches, id]);
-  const choose = (v) => { setId(v); try { localStorage.setItem('fwk-batch', v); } catch { /* ignore */ } };
+  const choose = (v) => { setId(v); try { localStorage.setItem('fwk-batch', v); } catch { /* ignore */ } window.dispatchEvent(new Event('fwk-batch')); };
   const batch = useMemo(() => (batches || []).find((b) => b.id === id) || null, [batches, id]);
   return [batch, choose];
 }
 
-export function BatchPicker({ batches, batch, onChange, label = 'Batch' }) {
-  if (!batches?.length) return null;
+export function BatchPicker({ batches, batch, onChange, label = 'Batch', show = false }) {
+  if (!show || !batches?.length) return null;
   return (
     <label className="batch-pick">
       <span style={{ fontWeight: 800, fontSize: 14 }}>{label}</span>
@@ -49,9 +55,9 @@ export function NoBatches() {
 
 export function PageHead({ title, sub, children }) {
   return (
-    <div className="page-head">
-      <div><h1>{title}</h1>{sub ? <p>{sub}</p> : null}</div>
-      {children ? <div className="row">{children}</div> : null}
+    <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
+      {sub ? <p style={{ color: '#415276', flex: '1 1 320px' }}>{sub}</p> : <span />}
+      {children ? <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>{children}</div> : null}
     </div>
   );
 }

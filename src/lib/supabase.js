@@ -1,7 +1,9 @@
 import { createClient } from '@supabase/supabase-js';
 
-const url = import.meta.env.VITE_SUPABASE_URL;
-const key = import.meta.env.VITE_SUPABASE_ANON_KEY;
+// Tolerates common copy-paste slips: spaces, quotes, a trailing slash, or the /rest/v1 ending from the Data API page.
+const url = String(import.meta.env.VITE_SUPABASE_URL || '').trim().replace(/^['"]|['"]$/g, '')
+  .replace(/\/(rest|auth)\/v1\/?.*$/i, '').replace(/\/+$/, '');
+const key = String(import.meta.env.VITE_SUPABASE_ANON_KEY || '').trim().replace(/^['"]|['"]$/g, '');
 
 export const isConfigured = Boolean(url && key);
 

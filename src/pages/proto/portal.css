@@ -1,0 +1,145 @@
+/* Portal, login and checkout styles: carried over from the approved prototype (Portal.dc.html). Scoped to .pk-proto. */
+.pk-proto{margin:0;background:#F4F7FC}
+.pk-proto a{color:inherit}
+.pk-proto a:hover{opacity:0.88}
+.pk-proto h1, .pk-proto h2, .pk-proto h3, .pk-proto h4{margin:0;font-weight:800;letter-spacing:-0.02em}
+.pk-proto p{margin:0}
+.pk-proto button, .pk-proto input, .pk-proto select, .pk-proto textarea{font:inherit;color:inherit}
+.pk-proto option{color:#111111}
+.pk-proto input::placeholder, .pk-proto textarea::placeholder{color:#8A93A6}
+.pk-proto .pk-stof{display:none}
+.pk-proto .pk-slot:hover{transform:translateY(-3px)}
+.pk-proto .pk-calday[aria-disabled=false]:hover{box-shadow:0 0 0 2px #A9C8F5 inset}
+@media (max-width: 640px){.pk-proto .pk-calmini{grid-template-columns:minmax(0,1fr) !important}}
+@media (max-width: 900px){.pk-proto .pk-calwrap{grid-template-columns:minmax(0,1fr) !important}}
+@media (max-width: 480px){.pk-proto .pk-calgrid{gap:4px !important}
+.pk-proto .pk-calday{min-height:48px !important;padding:5px 2px !important;border-radius:9px !important}
+.pk-proto .pk-calday i{width:5px !important;height:5px !important}}
+@keyframes fkSpin{to{transform:rotate(360deg)}}
+@keyframes fkIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.pk-proto{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+.pk-proto *, .pk-proto *::before, .pk-proto *::after{box-sizing:border-box}
+.pk-proto img, .pk-proto svg, .pk-proto video, .pk-proto iframe, .pk-proto canvas{max-width:100%}
+.pk-proto{overflow-x:hidden}
+.pk-proto main{animation:fkIn .35s ease both}
+.pk-proto button, .pk-proto a, .pk-proto select, .pk-proto input, .pk-proto textarea{transition:background-color .2s ease,border-color .2s ease,box-shadow .2s ease,color .2s ease,transform .15s ease,opacity .2s ease}
+.pk-proto button:not([disabled]):active, .pk-proto a:active{transform:scale(.97)}
+.pk-proto button:focus-visible, .pk-proto a:focus-visible, .pk-proto select:focus-visible, .pk-proto input:focus-visible, .pk-proto textarea:focus-visible{outline:3px solid #2B4C8C;outline-offset:2px}
+.pk-proto input:focus, .pk-proto select:focus, .pk-proto textarea:focus{border-color:#2B4C8C !important;box-shadow:0 0 0 3px rgba(43,76,140,.15)}
+.pk-proto input[type=file]{padding:8px 10px;border:1px dashed #C3CAD8;border-radius:10px;background:#FFFFFF;min-height:44px;width:100%}
+.pk-proto input[type=file]::file-selector-button{font:inherit;font-weight:800;border:0;background:#0E2350;color:#FFFFFF;padding:8px 12px;border-radius:8px;margin-right:10px;cursor:pointer}
+.pk-proto input[type=checkbox]{width:20px;height:20px;accent-color:#C92636;flex:0 0 auto}
+.pk-proto .pk-protobar{display:flex;flex-wrap:wrap}
+.pk-proto .pk-protobar::-webkit-scrollbar{display:none}
+.pk-proto .pk-headin > a > span:last-child{white-space:nowrap}
+.pk-proto .pk-taskbox{width:30px;height:30px}
+@media (hover: hover){.pk-proto .pk-lift{transition:transform .25s ease, box-shadow .25s ease}
+.pk-proto .pk-lift:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(14,35,80,.12)}}
+@media (max-width: 1024px){.pk-proto main{padding-left:clamp(16px,3vw,24px) !important;padding-right:clamp(16px,3vw,24px) !important}}
+@media (max-width: 900px){.pk-proto .pk-calcta{flex:1 1 100% !important;width:100%}}
+@media (max-width: 760px){.pk-proto .pk-protobar{flex-wrap:nowrap !important;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:8px 14px !important}
+.pk-proto .pk-protobar > *{flex:0 0 auto;white-space:nowrap}
+.pk-proto .pk-protobar button{min-height:36px}}
+@media (max-width: 760px), (pointer: coarse){.pk-proto .pk-headbtns button, .pk-proto .pk-headbtns a{min-height:44px;display:inline-flex !important;align-items:center}
+.pk-proto main button:not([role=switch]):not([role=checkbox]):not(.pk-calday), .pk-proto main select, .pk-proto main input:not([type=checkbox]):not([type=file]), .pk-proto main a[style*="padding"]{min-height:44px}
+.pk-proto .pk-taskbox{width:40px !important;height:40px !important;position:relative}
+.pk-proto .pk-taskbox::after{content:"";position:absolute;inset:-4px}}
+.pk-proto .pk-tinyup{font-size:12px !important}
+@media (max-width: 400px){.pk-proto .pk-headin > a > span:last-child{font-size:15px !important}
+.pk-proto .pk-headbtns button, .pk-proto .pk-headbtns a{padding:8px 9px !important;font-size:12.5px}}
+@media (prefers-reduced-motion: reduce){.pk-proto *, .pk-proto *::before, .pk-proto *::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;scroll-behavior:auto !important}}
+@media (max-width: 640px){.pk-proto .pk-headin{padding:10px 14px !important;gap:8px !important;flex-wrap:nowrap !important}
+.pk-proto .pk-headin > a > span:last-child{font-size:17px !important}
+.pk-proto .pk-headin > a > span:first-child{width:34px !important;height:34px !important}
+.pk-proto .pk-note{display:none !important}
+.pk-proto .pk-headbtns{gap:6px !important;flex-wrap:nowrap !important;font-size:13px !important}
+.pk-proto .pk-headbtns button, .pk-proto .pk-headbtns a{padding:8px 10px !important;white-space:nowrap}
+.pk-proto .pk-backtxt{display:none !important}
+.pk-proto .pk-backshort{display:inline !important}
+.pk-proto .pk-steps{gap:6px !important;font-size:12px !important}
+.pk-proto .pk-steps > span{padding:5px 9px !important;white-space:nowrap}
+.pk-proto .pk-dash{display:none !important}
+.pk-proto .pk-st:not(.is-cur){display:none !important}
+.pk-proto .pk-segs{display:flex !important}
+.pk-proto .pk-stof{display:inline !important}
+.pk-proto .pk-navrow > button:first-child{flex:1 1 100% !important;order:2}
+.pk-proto input, .pk-proto select, .pk-proto textarea{font-size:16px !important}
+.pk-proto select{max-width:100% !important;width:100%}}
+@media (hover: none) and (pointer: coarse), (max-width: 1100px){.pk-proto input, .pk-proto select, .pk-proto textarea{font-size:16px !important}}
+@media (max-width: 380px){.pk-proto .pk-headin > a > span:last-child{font-size:15px !important}}
+.pk-proto main button:not([role=switch]):not(.pk-calday), .pk-proto main select, .pk-proto main input:not([type=checkbox]):not([type=file]), .pk-proto main a[style*="padding"], .pk-proto .pk-headbtns button, .pk-proto .pk-headbtns a{min-height:44px !important}
+.pk-proto .pk-headbtns button, .pk-proto .pk-headbtns a{display:inline-flex !important;align-items:center}
+@media (max-width: 900px){.pk-proto .pk-note{display:none !important}
+.pk-proto .pk-headin{flex-wrap:nowrap !important}}
+.pk-proto button.pk-taskbox{width:44px !important;height:44px !important}
+.pk-proto label:has(> input[type=checkbox]){min-height:44px;align-items:center;cursor:pointer}
+.pk-proto input[type=checkbox]{width:24px !important;height:24px !important;accent-color:#C92636}
+@media (max-width: 420px){.pk-proto main{padding-left:10px !important;padding-right:10px !important}
+.pk-proto #daily, .pk-proto .pk-calwrap > div{padding-left:10px !important;padding-right:10px !important}
+.pk-proto .pk-calgrid{gap:1px !important}
+.pk-proto #daily .pk-calgrid{margin-left:-8px;margin-right:-8px}
+.pk-proto .pk-calday{min-height:48px !important;padding:5px 0 !important}}
+@media (max-width: 900px){.pk-proto .pk-cgrid{grid-template-columns:minmax(0,1fr) !important}}
+@media (max-width: 420px){.pk-proto .pk-cdays{grid-template-columns:repeat(3,minmax(0,1fr)) !important}}
+.pk-proto .pk-cday[aria-disabled=false]:hover, .pk-proto .pk-ctime:hover{box-shadow:0 0 0 2px #A9C8F5 inset}
+@media (max-width: 640px){.pk-proto .pk-admsel{width:100%}
+.pk-proto .pk-admsel > *{flex:1 1 100%}
+.pk-proto .pk-admsel select{width:100%}}
+.pk-proto .pk-slot[aria-disabled=true]{pointer-events:auto}
+.pk-proto .pk-sw{position:relative;flex:0 0 auto;width:58px;height:44px;padding:0;border:0;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pk-proto .pk-sw::before{content:"";position:absolute;left:2px;right:2px;top:8px;height:28px;border-radius:999px;background:#8A93A8;transition:background .2s ease}
+.pk-proto .pk-sw[aria-checked="true"]::before{background:#1E7A3C}
+.pk-proto .pk-sw .pk-sw-k{position:absolute;top:11px;left:5px;width:22px;height:22px;border-radius:50%;background:#FFFFFF;box-shadow:0 1px 3px rgba(14,35,80,.35);transition:transform .2s ease;display:flex;align-items:center;justify-content:center}
+.pk-proto .pk-sw[aria-checked="true"] .pk-sw-k{transform:translateX(26px)}
+.pk-proto .pk-sw[aria-checked="true"] .pk-sw-k::after{content:"";width:6px;height:10px;border:solid #1E7A3C;border-width:0 2.5px 2.5px 0;transform:translate(0,-1px) rotate(45deg)}
+.pk-proto .pk-sw:hover::before{filter:brightness(1.08)}
+.pk-proto .pk-sw:focus-visible{outline:none}
+.pk-proto .pk-sw:focus-visible::before{box-shadow:0 0 0 3px #FFFFFF,0 0 0 6px #2B4C8C}
+@media (prefers-reduced-motion: reduce){.pk-proto .pk-sw::before, .pk-proto .pk-sw .pk-sw-k{transition:none}}
+@media (max-width: 900px){.pk-proto .pk-gengrid{grid-template-columns:repeat(2,minmax(0,1fr)) !important}}
+@media (max-width: 420px){.pk-proto .pk-gengrid{grid-template-columns:minmax(0,1fr) !important}}
+.pk-proto .pk-chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;box-sizing:border-box;cursor:pointer;border:1px solid #C3CAD8;border-radius:10px;padding:8px 12px;font:inherit;font-weight:700;color:#0E2350;background:#FFFFFF}
+.pk-proto .pk-chk[aria-checked="true"]{border-color:#0E2350;background:#F3F6FB}
+.pk-proto .pk-chk .pk-chk-box{flex:0 0 auto;width:22px;height:22px;box-sizing:border-box;border:2px solid #8A93A8;border-radius:6px;background:#FFFFFF;display:inline-flex;align-items:center;justify-content:center}
+.pk-proto .pk-chk[aria-checked="true"] .pk-chk-box{background:#C92636;border-color:#C92636}
+.pk-proto .pk-chk[aria-checked="true"] .pk-chk-box::after{content:"";width:6px;height:11px;border:solid #FFFFFF;border-width:0 2.5px 2.5px 0;transform:translate(0,-1px) rotate(45deg)}
+.pk-proto .pk-chk:focus-visible{outline:3px solid #2B4C8C;outline-offset:2px}
+@media (max-width: 1000px){.pk-proto .pk-plan{grid-template-columns:minmax(0,1fr) !important}}
+@media (max-width: 420px){.pk-proto .pk-plangrid{gap:2px !important}
+.pk-proto .pk-plancard{padding:8px !important}
+.pk-proto .pk-pdsub{font-size:10px !important}
+.pk-proto .pk-planrow{grid-template-columns:minmax(0,1fr) !important}}
+.pk-proto .pk-pday[aria-disabled=false]:hover{box-shadow:0 0 0 2px #A9C8F5 inset}
+.pk-proto .pk-pday:focus-visible{outline:3px solid #2B4C8C;outline-offset:2px}
+.pk-proto .pk-vthumb:hover img{filter:brightness(.9)}
+.pk-proto .pk-vthumb:focus-visible{outline:3px solid #2B4C8C;outline-offset:3px}
+
+/* ---------- Shared portal pieces (buttons, fields, cards, chips) dressed in the prototype's styles ---------- */
+.pk-proto .btn{font-family:inherit;font-weight:800;border-radius:12px}
+.pk-proto .btn-primary{box-shadow:none}
+.pk-proto .btn-sm{border-radius:10px;font-size:14px}
+.pk-proto .field-label{font-weight:700;font-size:14px;color:#0E2350}
+.pk-proto .field input:not([type=file]),.pk-proto .field select,.pk-proto .field textarea{font-family:inherit;font-weight:500;font-size:16px;padding:13px 14px;border-radius:12px;border:1px solid #D4D9E4;background:#F4F7FC;color:#0E2350;min-height:48px}
+.pk-proto .field textarea{min-height:110px}
+.pk-proto .field-error{color:#C92636;font-size:13px;font-weight:700}
+.pk-proto .field-hint{color:#5C677E;font-size:13px}
+.pk-proto .card{background:#FFFFFF;border:1px solid #D4D9E4;border-radius:20px;box-shadow:none;padding:clamp(16px,3vw,22px)}
+.pk-proto .card-head h2,.pk-proto .card-head h3{font-size:20px;font-weight:800;letter-spacing:-0.02em}
+.pk-proto .badge{border-radius:999px;font-weight:800;font-size:12px;letter-spacing:0;padding:5px 10px}
+.pk-proto .alert{border-radius:12px;font-weight:700;padding:12px 14px}
+.pk-proto .item{border:1px solid #E2E6EE;border-radius:14px;background:#FFFFFF}
+.pk-proto .item-title{font-weight:800;color:#0E2350}
+.pk-proto .item-sub,.pk-proto .muted{color:#5C677E}
+.pk-proto .stat{background:#F1F4F9;border:0;border-radius:14px}
+.pk-proto .stat-label{font-size:11px;font-weight:800;color:#5C677E;letter-spacing:.06em;text-transform:uppercase}
+.pk-proto .stat-value{font-weight:800;color:#0E2350}
+.pk-proto .page-head h1,.pk-proto .page-head h2{font-size:clamp(24px,4vw,30px);font-weight:800;letter-spacing:-0.02em}
+.pk-proto .empty{border:1px dashed #C3CAD8;border-radius:14px;background:#F7F9FC}
+.pk-proto .chk{border-radius:10px}
+@media (max-width: 560px){.pk-proto .pk-acct{display:none !important}}
+@media (min-width: 561px){.pk-proto .pk-acctlink{display:none}}
+.pk-proto .btn-primary,.pk-proto .btn-dark,.pk-proto .btn-danger{color:#FFFFFF}
+.pk-proto .btn-outline,.pk-proto .btn-white,.pk-proto .btn-ghost{color:#0E2350}
+.pk-proto .btn-danger-outline{color:#A81E2C}
+.pk-proto .btn-primary{background:#C92636}
+.pk-proto .btn-dark{background:#0E2350}

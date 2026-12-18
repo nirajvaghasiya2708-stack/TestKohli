@@ -1,3 +1,4 @@
+import PkModal from '../pages/proto/PkModal.jsx';
 import React, { useEffect, useId, useRef, useState } from 'react';
 
 export function Button({ variant = 'primary', size, busy, children, className = '', ...rest }) {
@@ -26,17 +27,17 @@ export function Field({ label, hint, error, as = 'input', children, className = 
 
 export function Switch({ checked, onChange, label, disabled }) {
   return (
-    <button type="button" role="switch" aria-checked={checked ? 'true' : 'false'} aria-label={label} className="sw" disabled={disabled}
+    <button type="button" role="switch" aria-checked={checked ? 'true' : 'false'} aria-label={label} className="pk-sw" disabled={disabled}
       onClick={() => !disabled && onChange(!checked)}>
-      <span className="sw-knob" aria-hidden="true" />
+      <span className="pk-sw-k" aria-hidden="true" />
     </button>
   );
 }
 
 export function Check({ checked, onChange, children }) {
   return (
-    <button type="button" role="checkbox" aria-checked={checked ? 'true' : 'false'} className="chk" onClick={() => onChange(!checked)}>
-      <span className="chk-box" aria-hidden="true" />{children}
+    <button type="button" role="checkbox" aria-checked={checked ? 'true' : 'false'} className="pk-chk" onClick={() => onChange(!checked)}>
+      <span className="pk-chk-box" aria-hidden="true" />{children}
     </button>
   );
 }
@@ -82,27 +83,7 @@ export function Card({ title, actions, children, className = '', id }) {
 }
 
 export function Modal({ open, title, onClose, children, wide }) {
-  const ref = useRef(null);
-  const close = useRef(onClose);
-  close.current = onClose;
-  useEffect(() => {
-    if (!open) return undefined;
-    const prev = document.activeElement;
-    const onKey = (e) => { if (e.key === 'Escape') close.current(); };
-    document.addEventListener('keydown', onKey);
-    document.body.style.overflow = 'hidden';
-    setTimeout(() => ref.current?.querySelector('input, select, textarea, button')?.focus(), 30);
-    return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = ''; prev?.focus?.(); };
-  }, [open]);
-  if (!open) return null;
-  return (
-    <div className="modal-back" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className={`modal${wide ? ' modal-wide' : ''}`} role="dialog" aria-modal="true" aria-label={title} ref={ref}>
-        <div className="modal-head"><h2>{title}</h2><button type="button" className="icon-btn" aria-label="Close" onClick={onClose}>×</button></div>
-        <div className="modal-body">{children}</div>
-      </div>
-    </div>
-  );
+  return <PkModal open={open} title={title} onClose={onClose} wide={wide}>{children}</PkModal>;
 }
 
 /** Two-step button for actions that delete things. */

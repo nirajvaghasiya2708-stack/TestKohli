@@ -85,6 +85,14 @@ supabase secrets set RESEND_API_KEY=re_xxx EMAIL_FROM="French with Kohli <hello@
 `supabase secrets set DEMO_PAYMENTS=true` and leave `STRIPE_SECRET_KEY` unset. Every checkout is then marked
 paid instantly. **Remove this before going live.**
 
+### Server functions without the terminal (copy and paste)
+The folder `supabase/paste-into-dashboard/` has each server function as one file. For each of the 3 files:
+1. Supabase → **Edge Functions → Deploy a new function → Via Editor**.
+2. Name it exactly like the file without `.ts`: `create-checkout`, `stripe-webhook`, `admin-users`.
+3. Delete the sample code, paste the whole file, click **Deploy function**.
+4. Open the function → **Details** (settings) → turn **off** "Enforce JWT verification" (also called "Verify JWT") → **Save**. This is needed for `create-checkout` and `stripe-webhook`: visitors book without an account, and Stripe can't log in. `admin-users` checks that the caller is an admin itself.
+Then add the secrets under **Edge Functions → Secrets**: `SITE_URL`, and either `DEMO_PAYMENTS = true` (testing) or the Stripe keys.
+
 ### Demo test data (optional)
 To try everything with sample people, run `supabase/seed-demo.sql` in the SQL Editor. It adds a tutor, 5 students (paying, unpaid and one suspended), daily tasks, consultation slots with a booking, and inbox messages. All demo logins use the password `DemoPass123!`. The emails are listed at the top of the file and all end in `@example.com`.
 Run the file again at any time to reset the demo data. **Before launch**, remove it by running only part 1 of that file ("Remove old demo data").

@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
-import { Link } from '../../lib/router.jsx';
 import { supabase } from '../../lib/supabase.js';
 import { isEmail } from '../../lib/format.js';
-import { Alert, Button, Field } from '../../components/ui.jsx';
+import { PkCardPage, PkField, PkLink, PkPrimary, S } from '../proto/pk.jsx';
 
 export default function ForgotPassword() {
   const [email, setEmail] = useState('');
@@ -15,16 +14,12 @@ export default function ForgotPassword() {
     setState({ busy: false, sent: !error, err: error ? error.message : '' });
   };
   return (
-    <main className="page"><div className="wrap narrow">
-      <form className="auth-card" onSubmit={submit} noValidate>
-        <h1>Reset your password</h1>
-        <p className="muted">Enter your email and we'll send you a link to choose a new password.</p>
-        <Field label="Email" type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-        <Alert kind="error">{state.err}</Alert>
-        {state.sent ? <Alert kind="success">If an account exists for {email}, a reset link is on its way. Check your inbox.</Alert> : null}
-        <Button type="submit" size="lg" busy={state.busy}>Send reset link</Button>
-        <Link to="/login" className="link">Back to log in</Link>
-      </form>
-    </div></main>
+    <PkCardPage title="Reset your password" intro="Enter your email and we'll send you a link to choose a new password." onSubmit={submit}>
+      <PkField label="Email" type="email" autoComplete="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+      {state.err ? <p role="alert" style={S.err}>{state.err}</p> : null}
+      {state.sent ? <p role="status" style={S.ok}>If an account exists for {email}, a reset link is on its way. Check your inbox.</p> : null}
+      <PkPrimary busy={state.busy}>Send reset link</PkPrimary>
+      <p style={S.small}><PkLink to="/login">Back to log in</PkLink></p>
+    </PkCardPage>
   );
 }

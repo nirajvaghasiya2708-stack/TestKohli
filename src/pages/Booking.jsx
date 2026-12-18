@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from '../lib/router.jsx';
+import { navigate } from '../lib/router.jsx';
 import { supabase } from '../lib/supabase.js';
 import { localHint, momentLabel } from '../lib/format.js';
-import { Alert, Loading, Steps } from '../components/ui.jsx';
+import { CheckoutFrame, Loading, SuccessCard, cta, outlineBtn, redBtn, successH1, successP, warnBox } from './proto/checkout.jsx';
 
 function ics(b) {
   const f = (d) => new Date(d).toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
@@ -34,40 +34,38 @@ export default function Booking({ token }) {
   }, [token, tries]);
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
 
-  let body;
-  if (b === undefined) body = <Loading />;
-  else if (err) body = <Alert kind="error">{err}</Alert>;
-  else if (!b) body = <div className="auth-card"><h1>Booking not found</h1><p>Please check the link in your email.</p><Link to="/consultation" className="btn btn-dark">Book a consultation</Link></div>;
-  else if (b.status === 'cancelled') body = <div className="auth-card"><h1>This booking was cancelled</h1><p>If you think this is a mistake, please contact us on WhatsApp.</p><Link to="/consultation" className="btn btn-dark">Book another time</Link></div>;
-  else if (b.status === 'pending') body = <div className="auth-card"><h1>Confirming your payment…</h1><Loading label="This page updates by itself in a few seconds." />{tries >= 30 ? <Alert kind="warn">Still waiting for Stripe. If you paid, refresh this page in a minute.</Alert> : null}</div>;
-  else {
-    const start = new Date(b.starts_at).getTime();
-    const end = start + b.duration_min * 60000;
-    const openAt = start - 10 * 60000;
-    const live = now >= openAt && now <= end + 30 * 60000;
-    const over = now > end + 30 * 60000;
-    body = (
-      <div className="stack">
-        <div className="zoom-card">
-          <p className="eyebrow" style={{ color: '#A9C8F5' }}>{over ? 'Consultation finished' : 'Your 1:1 consultation is booked'}</p>
-          <h1 style={{ fontSize: 'clamp(22px, 4vw, 30px)' }}>{momentLabel(b.starts_at)}</h1>
-          <p className="muted">{b.duration_min} minutes on Zoom with Vaibhav Kohli{localHint(b.starts_at) ? ` · ${localHint(b.starts_at)}` : ''}</p>
-          {!over && now < openAt ? <><p className="muted">Starts in</p><p className="countdown" aria-live="off">{left(start - now)}</p></> : null}
-          {over ? <p>Thank you for joining! Ready for the next step? Enrol in the course any time.</p> : b.zoom_link ? (
-            live ? <a className="btn btn-primary btn-lg" href={b.zoom_link} target="_blank" rel="noopener noreferrer">Join Zoom call</a>
-              : <><button type="button" className="btn btn-white btn-lg" aria-disabled="true" disabled>Join Zoom call</button><p className="muted small">The Zoom button switches on 10 minutes before your time.</p></>
-          ) : <p className="muted">Your Zoom link will appear here before the call.</p>}
-        </div>
-        <div className="card">
-          <p><b>Name:</b> {b.full_name} · <b>Email:</b> {b.email}</p>
-          <p className="muted small">Save this page (bookmark it). We also emailed you the link. Need to change the time? Message us on WhatsApp.</p>
-          <div className="row">
-            {!over ? <a className="btn btn-outline" href={ics(b)} download="french-with-kohli-consultation.ics">Add to my calendar</a> : null}
-            {over ? <Link to="/enroll?plan=p1" className="btn btn-primary">See the course</Link> : null}
-          </div>
-        </div>
+  const steps = ['Your details', 'Pick a time', 'Payment', 'Done'];
+  const go = (to) => (e) => { e.preventDefault(); navigate(to); };
+  if (b === undefined) return <CheckoutFrame steps={steps} cur={2} title="Your consultation" intro=""><Loading /></CheckoutFrame>;
+  if (err) return <CheckoutFrame steps={steps} cur={2} title="Your consultation" intro=""><p role="alert" style={warnBox}>{err}</p></CheckoutFrame>;
+  if (!b) return <CheckoutFrame steps={steps} cur={0} title="Booking not found" intro="Please check the link in your email."><a href="/consultation" onClick={go('/consultation')} style={{ ...cta, textAlign: 'center', textDecoration: 'none' }}>Book a consultation</a></CheckoutFrame>;
+  if (b.status === 'cancelled') return <CheckoutFrame steps={steps} cur={0} title="This booking was cancelled" intro="If you think this is a mistake, please contact us on WhatsApp."><a href="/consultation" onClick={go('/consultation')} style={{ ...cta, textAlign: 'center', textDecoration: 'none' }}>Book another time</a></CheckoutFrame>;
+  if (b.status === 'pending') return <CheckoutFrame steps={steps} cur={2} title="Confirming your payment…" intro="This page updates by itself in a few seconds.">{tries >= 30 ? <p style={warnBox}>Still waiting for Stripe. If you paid, refresh this page in a minute.</p> : <Loading />}</CheckoutFrame>;
+  const start = new Date(b.starts_at).getTime();
+  const end = start + b.duration_min * 60000;
+  const openAt = start - 10 * 60000;
+  const live = now >= openAt && now <= end + 30 * 60000;
+  const over = now > end + 30 * 60000;
+  const first = (b.full_name || '').trim().split(' ')[0];
+  // The prototype's "Consultation booked!" screen, plus the live countdown and the Zoom button that opens at the booking time.
+  return (
+    <SuccessCard>
+      <h1 style={successH1}>{over ? `Thank you for joining, ${first}!` : `Consultation booked, ${first}!`}</h1>
+      <p style={successP}>Your <b>1:1 consultation with Vaibhav Kohli</b> is paid. Stripe has emailed your receipt to <b>{b.email}</b>.</p>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '14px', background: '#EAF1FC', border: '1px solid #BED6F8', borderRadius: '16px', padding: '16px 18px' }}>
+        <span aria-hidden="true" style={{ flex: '0 0 auto', width: '46px', height: '46px', borderRadius: '12px', background: '#0E2350', color: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '22px' }}>📅</span>
+        <p style={{ minWidth: '0' }}><span style={{ display: 'block', fontSize: '12px', fontWeight: '800', letterSpacing: '.08em', color: '#2B4C8C' }}>YOUR CONSULTATION · ZOOM</span><b style={{ fontSize: '18px', overflowWrap: 'anywhere' }}>{momentLabel(b.starts_at)} ({b.duration_min} minutes)</b>{localHint(b.starts_at) ? <span style={{ display: 'block', fontSize: '13px', color: '#415276' }}>{localHint(b.starts_at)}</span> : null}</p>
       </div>
-    );
-  }
-  return <main className="page"><div className="wrap narrow stack">{b && b.status !== 'cancelled' ? <Steps steps={['Pick a time', 'Your details', 'Payment', 'Join on Zoom']} current={b.status === 'pending' ? 2 : 3} /> : null}{body}</div></main>;
+      {!over && now < openAt ? <p style={{ color: '#415276' }}>Starts in <b className="countdown" aria-live="off" style={{ color: '#0E2350', fontSize: '20px' }}>{left(start - now)}</b></p> : null}
+      {over ? <a href="/enroll?plan=p1" onClick={go('/enroll?plan=p1')} style={redBtn}>See the course</a> : b.zoom_link ? (
+        live ? <a href={b.zoom_link} target="_blank" rel="noopener noreferrer" style={{ ...redBtn, fontSize: '16px', padding: '14px 22px' }}>Join on Zoom now</a>
+          : <><button type="button" disabled aria-disabled="true" style={{ ...redBtn, fontSize: '16px', padding: '14px 22px', opacity: 0.5, cursor: 'not-allowed' }}>Join on Zoom at your time</button><p style={{ fontSize: '13px', color: '#5C677E', marginTop: '-8px' }}>The Zoom button switches on 10 minutes before your time.</p></>
+      ) : <p style={{ color: '#415276' }}>Your Zoom link will appear here before the call.</p>}
+      <p style={{ color: '#415276' }}>We will also send the Zoom link and a reminder on WhatsApp. Need to change the time? Message us on WhatsApp at least 12 hours before. Bookmark this page: it's your booking page.</p>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
+        {!over ? <a href={ics(b)} download="french-with-kohli-consultation.ics" style={outlineBtn}>Add to my calendar</a> : null}
+        <a href="/" onClick={go('/')} style={outlineBtn}>← Back to the website</a>
+      </div>
+    </SuccessCard>
+  );
 }
