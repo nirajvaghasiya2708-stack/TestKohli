@@ -135,7 +135,7 @@ export default function StudentHome({ tab }) {
     const files = [];
     ls.forEach((l) => { files.push({ id: l.id + 'L', kind: 'lesson', title: l.title, path: l.lesson_path, open: open.has(l.id) && !!l.lesson_path, unlocked: open.has(l.id) }); });
     ls.forEach((l) => { files.push({ id: l.id + 'E', kind: 'exercise', title: `${l.title}: exercises`, path: l.exercise_path, open: open.has(l.id) && !!l.exercise_path, unlocked: open.has(l.id) }); });
-    const real = files.filter((f) => f.path || !f.unlocked);
+    const real = files; // an opened lesson with no PDF yet still shows, as "PDF coming soon"
     const openCount = real.filter((f) => f.open).length;
     const isOpen = ls.some((l) => open.has(l.id));
     const id = m.phase === 2 ? 'P2' : (m.level || m.title.split(' ')[0]);
