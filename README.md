@@ -37,6 +37,7 @@ on your computer to build the site.
    1. `20261218000000_init.sql` (tables and security rules)
    2. `20261218000001_task_tags.sql` (tags on daily tasks)
    3. `20261218000002_admin_tools.sql` (suspend accounts, spam limits, `updated_at`)
+   4. `20261219000000_homework.sql` (homework hand-in and review)
 
    Each file is safe to run again. When you get a new version of the site, run any new file in this folder.
 3. Open a new query, paste `supabase/seed.sql` and click **Run**. This adds the prices, the Morning and Evening batches, and the A1–B2 and Phase 2 lesson outline.
@@ -135,6 +136,8 @@ Add tutors and up to 2 more main admins from **Team & access**. Each new person 
 
 ## Day-to-day: where things are
 - **Post a daily task:** Portal → Daily tasks → choose the batch → tap a date → **+ Add task**. Choose a PDF or paste a YouTube link. Admins can tick several batches to post to all of them at once.
+- **Ask for homework:** when you post a daily task, tick **Students hand in homework**. Students see a **Hand in homework** button under that task and can send PDFs, photos, a voice recording (recorded in the browser) and a typed answer, up to 10 files of 20 MB each.
+- **Review homework:** Portal → Homework → choose the batch. *To review* lists new hand-ins. Open one, write a comment, attach a corrected file if you like, then click **Mark reviewed** or **Ask to redo**. The student sees your comment and file in their portal right away. No email is sent. Tutors only see this tab if they have the *Daily tasks* permission.
 - **Open a lesson for a batch:** Portal → Course library → choose the batch at the top → switch the lesson on.
 - **Assign a tutor:** Portal → Batches & tutors → choose the batch → tick the tutor. You can also do this from Team & access.
 - **Consultation slots:** Portal → 1:1 consultations → tap a date → set the first time and the number of slots → **Open**. Every date can be different. Booked slots can't be removed; cancel the booking first, and refund it in Stripe if needed.

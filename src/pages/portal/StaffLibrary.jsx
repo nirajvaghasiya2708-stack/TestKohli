@@ -136,14 +136,14 @@ export default function StaffLibrary() {
           </div>
           {canUpload ? (
             <div style={{ background: '#F1F4F9', border: '1px dashed #8A93A8', borderRadius: '16px', padding: '16px', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-              <p style={{ fontWeight: '800', fontSize: '17px' }}>Add a lesson with PDFs to module {idOf(am)}</p>
+              <p style={{ fontWeight: '800', fontSize: '17px' }}>Add a new title with its PDF to module {idOf(am)}</p><p style={{ fontSize: '14px', color: '#415276', marginTop: '-6px' }}>It's added to the list below for every batch. Pick another module above to add it there instead.</p>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 200px), 1fr))', gap: '12px' }}>
                 <label style={lbl}>Title<input type="text" value={up.title} onChange={(e) => setUp({ ...up, title: e.target.value })} placeholder="e.g. Possessive adjectives" style={inp} /></label>
                 <label style={lbl}>Lesson PDF<input type="file" accept="application/pdf,.pdf" onChange={(e) => setUp({ ...up, lesson: e.target.files?.[0] || null })} style={{ ...inp, fontSize: '15px', padding: '9px', maxWidth: '100%' }} /></label>
                 <label style={lbl}>Exercise PDF (optional)<input type="file" accept="application/pdf,.pdf" onChange={(e) => setUp({ ...up, exercise: e.target.files?.[0] || null })} style={{ ...inp, fontSize: '15px', padding: '9px', maxWidth: '100%' }} /></label>
               </div>
               {batch && canLock ? <label style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '14px', fontWeight: '700', color: '#415276', minHeight: '32px' }}><input type="checkbox" checked={up.open} onChange={(e) => setUp({ ...up, open: e.target.checked })} style={{ width: '20px', height: '20px', accentColor: '#1E8E3E' }} />Open it for {batch.name} right away</label> : null}
-              <button type="button" onClick={doUpload} disabled={up.busy} style={{ cursor: 'pointer', alignSelf: 'flex-start', border: '0', background: '#C92636', color: '#FFFFFF', fontWeight: '800', fontSize: '16px', padding: '13px 20px', borderRadius: '12px', minHeight: '46px', opacity: up.busy ? 0.7 : 1 }}>{up.busy ? 'Uploading…' : 'Upload PDF'}</button>
+              <button type="button" onClick={doUpload} disabled={up.busy} style={{ cursor: 'pointer', alignSelf: 'flex-start', border: '0', background: '#C92636', color: '#FFFFFF', fontWeight: '800', fontSize: '16px', padding: '13px 20px', borderRadius: '12px', minHeight: '46px', opacity: up.busy ? 0.7 : 1 }}>{up.busy ? 'Uploading…' : 'Add title and upload PDF'}</button>
             </div>
           ) : null}
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>

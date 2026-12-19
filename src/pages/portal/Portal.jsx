@@ -8,6 +8,7 @@ import StaffBatches from './StaffBatches.jsx';
 import StaffTasks from './StaffTasks.jsx';
 import StaffLibrary from './StaffLibrary.jsx';
 import StaffZoom from './StaffZoom.jsx';
+import StaffHomework from './StaffHomework.jsx';
 import { batchLabel, useBatchChoice, useStaffBatches } from './shared.jsx';
 import AdminOverview from './AdminOverview.jsx';
 import AdminStudents from './AdminStudents.jsx';
@@ -19,8 +20,8 @@ import AdminSettings from './AdminSettings.jsx';
 // Tabs use the prototype's labels and order; Overview, Students, Inbox and Settings are extra screens the live site needs.
 const TABS = {
   student: [['', 'My course', StudentHome], ['tasks', 'Daily tasks', StudentHome], ['library', 'Course library', StudentHome], ['account', 'My account', Account]],
-  tutor: [['library', 'Course library (A1–B2)', StaffLibrary, 'lib'], ['tasks', 'Daily tasks', StaffTasks, 'tasks'], ['zoom', 'Zoom class', StaffZoom, 'zoom'], ['', 'My batch', StaffBatches], ['account', 'My account', Account]],
-  admin: [['', 'Overview', AdminOverview], ['library', 'Course library (A1–B2)', StaffLibrary], ['tasks', 'Daily tasks', StaffTasks], ['zoom', 'Zoom class', StaffZoom], ['batches', 'Batches & seats', StaffBatches],
+  tutor: [['library', 'Course library (A1–B2)', StaffLibrary, 'lib'], ['tasks', 'Daily tasks', StaffTasks, 'tasks'], ['homework', 'Homework', StaffHomework, 'tasks'], ['zoom', 'Zoom class', StaffZoom, 'zoom'], ['', 'My batch', StaffBatches], ['account', 'My account', Account]],
+  admin: [['', 'Overview', AdminOverview], ['library', 'Course library (A1–B2)', StaffLibrary], ['tasks', 'Daily tasks', StaffTasks], ['homework', 'Homework', StaffHomework], ['zoom', 'Zoom class', StaffZoom], ['batches', 'Batches & seats', StaffBatches],
     ['consultations', '1:1 consultations', AdminConsult], ['team', 'Team & access', AdminTeam], ['students', 'Students', AdminStudents],
     ['inbox', 'Inbox', AdminInbox], ['settings', 'Settings', AdminSettings], ['account', 'My account', Account]],
 };
@@ -37,7 +38,7 @@ function Notice({ title, text, onLogout }) {
   );
 }
 
-const BATCH_TABS = new Set(['library', 'tasks', 'zoom', 'batches']);
+const BATCH_TABS = new Set(['library', 'tasks', 'homework', 'zoom', 'batches']);
 /** The prototype's BATCH menu at the top of the admin portal: picks the batch every batch screen works on. */
 function HeaderBatch() {
   const list = useStaffBatches();

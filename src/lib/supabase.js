@@ -40,3 +40,15 @@ export async function uploadPdf(path, file) {
   if (error) throw new Error(error.message);
   return path;
 }
+
+/** Uploads one homework file (PDF, photo or voice recording) to the private bucket. */
+export const HOMEWORK_TYPES = /^(application\/pdf|image\/(jpeg|png|webp|heic|heif)|audio\/.+)$/;
+export async function uploadHomeworkFile(path, file) {
+  if (!file) throw new Error('Choose a file');
+  const type = file.type || (/\.pdf$/i.test(file.name) ? 'application/pdf' : /\.(jpe?g)$/i.test(file.name) ? 'image/jpeg' : /\.png$/i.test(file.name) ? 'image/png' : /\.(heic|heif)$/i.test(file.name) ? 'image/heic' : /\.(m4a|mp3|wav|ogg|webm|aac)$/i.test(file.name) ? 'audio/mpeg' : '');
+  if (!HOMEWORK_TYPES.test(type)) throw new Error(`“${file.name}” isn't a PDF, photo or audio file.`);
+  if (file.size > 20 * 1024 * 1024) throw new Error(`“${file.name}” is larger than 20 MB.`);
+  const { error } = await supabase.storage.from(BUCKET).upload(path, file, { contentType: type, upsert: true });
+  if (error) throw new Error(error.message);
+  return { path, name: file.name || 'file', type, size: file.size };
+}

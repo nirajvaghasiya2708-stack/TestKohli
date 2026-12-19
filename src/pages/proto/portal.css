@@ -136,10 +136,11 @@
 .pk-proto .page-head h1,.pk-proto .page-head h2{font-size:clamp(24px,4vw,30px);font-weight:800;letter-spacing:-0.02em}
 .pk-proto .empty{border:1px dashed #C3CAD8;border-radius:14px;background:#F7F9FC}
 .pk-proto .chk{border-radius:10px}
-@media (max-width: 560px){.pk-proto .pk-acct{display:none !important}}
+@media (max-width: 560px){.pk-proto .pk-headbtns button.pk-acct, .pk-proto .pk-acct{display:none !important}}
 @media (min-width: 561px){.pk-proto .pk-acctlink{display:none}}
 .pk-proto .btn-primary,.pk-proto .btn-dark,.pk-proto .btn-danger{color:#FFFFFF}
 .pk-proto .btn-outline,.pk-proto .btn-white,.pk-proto .btn-ghost{color:#0E2350}
 .pk-proto .btn-danger-outline{color:#A81E2C}
 .pk-proto .btn-primary{background:#C92636}
 .pk-proto .btn-dark{background:#0E2350}
+@media (max-width: 360px){.pk-proto .pk-headbtns > a[href="/"]{display:none !important}}
