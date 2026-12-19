@@ -68,11 +68,11 @@ export default function StudentHome({ tab }) {
       supabase.from('task_completions').select('task_id').eq('student_id', user.id).then(must),
       supabase.from('modules').select('*').order('sort').then(must),
       supabase.from('lessons').select('*').order('sort').then(must),
-      base.batchIds.length ? supabase.from('lesson_unlocks').select('lesson_id').in('batch_id', base.batchIds).then(must) : [],
+      base.batchIds.length ? supabase.from('lesson_unlocks').select('lesson_id,batch_id').in('batch_id', base.batchIds).then(must) : [],
       supabase.from('homework_submissions').select('*').eq('student_id', user.id).then(must),
     ]);
     const phases = new Set(base.paid.map((e) => (e.plan === 'p2' ? 2 : 1)));
-    return { ...base, tasks: tasks || [], done: new Set((comp || []).map((c) => c.task_id)), mods: (mods || []).filter((m) => phases.has(m.phase)), lessons: lessons || [], open: new Set((unlocks || []).map((u) => u.lesson_id)), hw: Object.fromEntries((hw || []).map((h) => [h.task_id, h])) };
+    return { ...base, tasks: tasks || [], done: new Set((comp || []).map((c) => c.task_id)), mods: (mods || []).filter((m) => phases.has(m.phase)), lessons: lessons || [], open: new Set((unlocks || []).map((u) => u.lesson_id)), openBatch: Object.fromEntries((unlocks || []).map((u) => [u.lesson_id, u.batch_id])), hw: Object.fromEntries((hw || []).map((h) => [h.lesson_id + ':' + h.batch_id, h])) };
   }, [user.id]);
   const [doneNow, setDoneNow] = useState(null);
   const [calOpen, setCalOpen] = useState(tab === 'tasks');
@@ -82,7 +82,7 @@ export default function StudentHome({ tab }) {
   const [pdf, setPdf] = useState(null);
   const [openMod, setOpenMod] = useState('');
   const [change, setChange] = useState(null);
-  const [hwTask, setHwTask] = useState(null);
+  const [hwItem, setHwItem] = useState(null);
   const [hwNow, setHwNow] = useState({});
   const [err, setErr] = useState('');
   useEffect(() => { setCalOpen(tab === 'tasks'); if (tab === 'library') setTimeout(() => document.getElementById('library')?.scrollIntoView({ block: 'start' }), 300); }, [tab]);
@@ -110,7 +110,7 @@ export default function StudentHome({ tab }) {
   const idxOf = (iso) => (start ? dayDiff(start, iso) : -1);
   const tasksOn = (iso) => byDate[iso] || [];
   const isDone = (t) => doneSet.has(t.id);
-  const subOf = (t) => hwNow[t.id] || data.hw[t.id] || null;
+  const subOf = (it) => hwNow[it.key] || data.hw[it.key] || null;
 
   const toggle = async (t) => {
     const next = new Set(doneSet); const was = next.has(t.id);
@@ -171,12 +171,6 @@ export default function StudentHome({ tab }) {
           {!isPdf && !isVideo && t.video_url ? <a href={t.video_url} target="_blank" rel="noopener noreferrer" style={{ display: 'inline-flex', alignItems: 'center', minHeight: '44px', textDecoration: 'none', color: '#2B4C8C', fontWeight: '800', padding: '0 6px' }}>Open link</a> : null}
           {!isPdf && !isVideo && !t.video_url && (t.kind === 'pdf' || t.kind === 'video') ? <span style={{ fontSize: '13px', color: '#5C677E', fontWeight: '700' }}>{t.kind === 'video' ? 'Your teacher will add the video link soon.' : 'Your teacher will add the PDF soon.'}</span> : null}
         </div>
-        {t.needs_submission ? (() => { const sb = subOf(t); return (
-          <div className="pk-hwrow" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px', paddingLeft: '42px' }}>
-            <HwChip status={sb?.status || 'none'} />
-            <button type="button" onClick={() => setHwTask(t)} style={{ cursor: 'pointer', border: sb ? '1px solid #C3CAD8' : '0', background: sb ? '#FFFFFF' : '#C92636', color: sb ? '#0E2350' : '#FFFFFF', fontWeight: '800', padding: '9px 14px', borderRadius: '10px', minHeight: '44px' }}>{!sb ? 'Hand in homework' : sb.status === 'redo' ? 'Redo homework' : sb.status === 'reviewed' ? "See teacher's review" : 'View or change'}</button>
-          </div>
-        ); })() : null}
         {isVideo ? (video === key ? (
           <div style={{ position: 'relative', width: '100%', maxWidth: '640px', aspectRatio: '16 / 9', borderRadius: '12px', overflow: 'hidden', background: '#000' }}>
             <iframe src={`https://www.youtube-nocookie.com/embed/${vid}?rel=0&playsinline=1&autoplay=1`} title={t.title} allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', border: 0 }} />
@@ -340,13 +334,29 @@ export default function StudentHome({ tab }) {
                   </section>
                 );
               })}
+              {(() => {
+                const items = cm.files.filter((f) => f.kind === 'exercise' && f.open).map((f) => { const lessonId = f.id.slice(0, -1); const batchId = data.openBatch[lessonId]; return { ...f, lessonId, batchId, key: lessonId + ':' + batchId }; });
+                return (
+                  <section id="submithw" style={{ background: '#FFFFFF', border: '1px solid #D4D9E4', borderRadius: '20px', padding: 'clamp(14px, 3vw, 20px)', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                    <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'baseline', gap: '8px' }}><h3 style={{ fontSize: '20px' }}>Submit your homework</h3><span style={{ color: '#5C677E', fontSize: '13px', fontWeight: '700' }}>{items.filter((it) => subOf(it)).length} of {items.length} handed in</span></div>
+                    <p style={{ color: '#415276', fontSize: '14px' }}>Finished an exercise? Send your work to your teacher: a PDF, photos of your notebook, a voice recording or a typed answer. Your teacher's comment shows up here.</p>
+                    {!items.length ? <p style={{ color: '#5C677E' }}>You can hand in homework here once your teacher opens an exercise PDF.</p> : null}
+                    {items.map((it, i) => { const sb = subOf(it); return (
+                      <div key={it.id} className="pk-hwrow" data-hw={it.title} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px', padding: '12px', border: '1px solid #C3CAD8', borderRadius: '14px' }}>
+                        <div style={{ flex: '1 1 200px', minWidth: '0', display: 'flex', flexDirection: 'column', gap: '6px', alignItems: 'flex-start' }}><p style={{ fontWeight: '800', overflowWrap: 'anywhere' }}>{it.title}</p><HwChip status={sb?.status || 'none'} /></div>
+                        <button type="button" onClick={() => setHwItem(it)} style={{ cursor: 'pointer', border: sb ? '1px solid #C3CAD8' : '0', background: sb ? '#FFFFFF' : '#C92636', color: sb ? '#0E2350' : '#FFFFFF', fontWeight: '800', padding: '10px 14px', borderRadius: '10px', minHeight: '44px' }}>{!sb ? 'Hand in homework' : sb.status === 'redo' ? 'Redo homework' : sb.status === 'reviewed' ? "See teacher's review" : 'View or change'}</button>
+                      </div>
+                    ); })}
+                  </section>
+                );
+              })()}
             </div>
           )}
         </section>
       ) : null}
 
-      <PkModal open={!!hwTask} kicker="HOMEWORK" title={hwTask?.title || ''} onClose={() => setHwTask(null)} wide>
-        {hwTask ? <HomeworkForm key={hwTask.id} task={hwTask} sub={subOf(hwTask)} userId={user.id} onSaved={(r) => { setHwNow((x) => ({ ...x, [hwTask.id]: r })); setDoneNow(new Set([...doneSet, hwTask.id])); setHwTask(null); setErr(''); }} /> : null}
+      <PkModal open={!!hwItem} kicker="HOMEWORK" title={hwItem?.title || ''} onClose={() => setHwItem(null)} wide>
+        {hwItem ? <HomeworkForm key={hwItem.key} item={hwItem} sub={subOf(hwItem)} userId={user.id} onSaved={(r) => { setHwNow((x) => ({ ...x, [hwItem.key]: r })); setHwItem(null); setErr(''); }} /> : null}
       </PkModal>
       <PkModal open={!!change} kicker="YOUR CLASS TIME" title="Request a batch change" onClose={() => setChange(null)}>
         {change ? <BatchChange current={change} profile={profile} onDone={() => setChange(null)} /> : null}

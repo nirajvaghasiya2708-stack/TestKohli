@@ -13,7 +13,7 @@ const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Math.random().toStr
 
 function TaskForm({ date, batch, postable, onDone, editing }) {
   const { profile } = useAuth();
-  const [f, setF] = useState(editing ? { title: editing.title, kind: editing.kind, label: editing.label || '', video_url: editing.video_url || '', note: editing.note || '', task_date: editing.task_date, hw: !!editing.needs_submission } : { title: '', kind: 'pdf', label: '', video_url: '', note: '', task_date: date, hw: false });
+  const [f, setF] = useState(editing ? { title: editing.title, kind: editing.kind, label: editing.label || '', video_url: editing.video_url || '', note: editing.note || '', task_date: editing.task_date } : { title: '', kind: 'pdf', label: '', video_url: '', note: '', task_date: date });
   const [file, setFile] = useState(null);
   const [targets, setTargets] = useState(new Set([batch.id]));
   const [st, setSt] = useState({ busy: false, err: '' });
@@ -31,7 +31,7 @@ function TaskForm({ date, batch, postable, onDone, editing }) {
         let path = editing.file_path;
         if (needsFile && file) path = await uploadPdf(`tasks/${editing.batch_id}/${uid()}.pdf`, file);
         if (!needsFile) path = null;
-        const { error } = await supabase.from('daily_tasks').update({ title: f.title.trim(), kind: f.kind, label: f.label.trim(), note: f.note.trim(), task_date: f.task_date, video_url: f.video_url.trim() || null, file_path: path, needs_submission: f.hw }).eq('id', editing.id);
+        const { error } = await supabase.from('daily_tasks').update({ title: f.title.trim(), kind: f.kind, label: f.label.trim(), note: f.note.trim(), task_date: f.task_date, video_url: f.video_url.trim() || null, file_path: path }).eq('id', editing.id);
         if (error) throw new Error(error.message);
         if (editing.file_path && editing.file_path !== path) await supabase.storage.from('materials').remove([editing.file_path]);
         onDone('Task updated.');
@@ -45,7 +45,7 @@ function TaskForm({ date, batch, postable, onDone, editing }) {
         if (needsFile && file) path = await uploadPdf(`tasks/${b}/${id}.pdf`, file);
         const { error } = await supabase.from('daily_tasks').insert({
           id, batch_id: b, task_date: f.task_date, title: f.title.trim(), kind: f.kind, label: f.label.trim(), note: f.note.trim(),
-          file_path: path, video_url: f.video_url.trim() || null, created_by: profile.id, needs_submission: f.hw,
+          file_path: path, video_url: f.video_url.trim() || null, created_by: profile.id,
         });
         if (error) { if (path) await supabase.storage.from('materials').remove([path]); throw new Error(error.message); }
       }
@@ -66,7 +66,6 @@ function TaskForm({ date, batch, postable, onDone, editing }) {
         ? <Field label="YouTube link" type="url" value={f.video_url} onChange={set('video_url')} placeholder="https://youtu.be/…" />
         : <Field label={editing?.file_path ? 'Replace PDF (optional)' : 'PDF file'} type="file" accept="application/pdf" onChange={(e) => setFile(e.target.files?.[0] || null)} hint="Up to 25 MB. Only students of the chosen batches can open it." />}
       <Field label="Instructions for students (optional)" as="textarea" value={f.note} onChange={set('note')} maxLength={1000} />
-      <Check checked={f.hw} onChange={(v) => setF({ ...f, hw: v })}>Students hand in homework for this task (PDF, photos, voice or typed answer)</Check>
       {!editing && postable.length > 1 ? (
         <div className="stack" style={{ gap: 6 }}>
           <p style={{ fontWeight: 800 }}>Post to these batches</p>
@@ -155,7 +154,7 @@ export default function StaffTasks() {
                 </div>
                 <p className="pk-etitle" style={{ fontWeight: '800', overflowWrap: 'anywhere' }}>{t.title}</p>
                 {t.note ? <p style={{ fontSize: '14px', color: '#415276', overflowWrap: 'anywhere' }}>{t.note}</p> : null}
-                <p style={{ fontSize: '13px', color: '#5C677E' }}>{t.file_path ? 'PDF attached' : t.kind === 'video' ? `YouTube: ${t.video_url}` : t.video_url ? `Link: ${t.video_url}` : 'No file yet'}{by ? ` · Posted by ${by.full_name}${by.role === 'admin' ? ' (admin)' : ''}` : ''}{t.needs_submission ? ' · Students hand in homework' : ''}</p>
+                <p style={{ fontSize: '13px', color: '#5C677E' }}>{t.file_path ? 'PDF attached' : t.kind === 'video' ? `YouTube: ${t.video_url}` : t.video_url ? `Link: ${t.video_url}` : 'No file yet'}{by ? ` · Posted by ${by.full_name}${by.role === 'admin' ? ' (admin)' : ''}` : ''}</p>
                 {editable ? <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}><button type="button" onClick={() => setEditing(t)} style={{ cursor: 'pointer', background: '#FFFFFF', border: '1px solid #C3CAD8', color: '#0E2350', fontWeight: '800', padding: '10px 14px', borderRadius: '12px', minHeight: '44px' }}>Edit</button><button type="button" onClick={() => del(t)} style={{ cursor: 'pointer', background: 'transparent', border: '0', color: '#C92636', fontWeight: '800', padding: '10px 8px', minHeight: '44px' }}>Remove</button></div> : null}
               </div>
             );

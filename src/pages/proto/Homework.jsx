@@ -16,7 +16,7 @@ export function HwChip({ status, short }) {
 }
 
 const safe = (n) => String(n || 'file').normalize('NFKD').replace(/[^\w.-]+/g, '-').replace(/-+/g, '-').slice(-80) || 'file';
-export const hwPath = (batchId, studentId, taskId, name, prefix = '') => `homework/${batchId}/${studentId}/${taskId}/${prefix}${Date.now()}-${Math.random().toString(36).slice(2, 7)}-${safe(name)}`;
+export const hwPath = (batchId, studentId, lessonId, name, prefix = '') => `homework/${batchId}/${studentId}/${lessonId}/${prefix}${Date.now()}-${Math.random().toString(36).slice(2, 7)}-${safe(name)}`;
 const kindOf = (f) => (/^image\//.test(f.type) ? 'image' : /^audio\//.test(f.type) ? 'audio' : 'pdf');
 const sizeTxt = (b) => (b >= 1048576 ? `${(b / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(b / 1024))} KB`);
 
@@ -95,8 +95,8 @@ export function Recorder({ onDone }) {
   );
 }
 
-/** The student's hand-in form for one task (inside a pop-up). */
-export function HomeworkForm({ task, sub, userId, onSaved }) {
+/** The student's hand-in form for one exercise (inside a pop-up). item = { lessonId, batchId } */
+export function HomeworkForm({ item, sub, userId, onSaved }) {
   const locked = sub?.status === 'reviewed';
   const [text, setText] = useState(sub?.text_answer || '');
   const [kept, setKept] = useState(sub?.files || []);
@@ -113,9 +113,9 @@ export function HomeworkForm({ task, sub, userId, onSaved }) {
     setSt({ busy: true, err: '' });
     const uploaded = [];
     try {
-      for (const a of added) uploaded.push(await uploadHomeworkFile(hwPath(task.batch_id, userId, task.id, a.name), a.file));
+      for (const a of added) uploaded.push(await uploadHomeworkFile(hwPath(item.batchId, userId, item.lessonId, a.name), a.file));
       const files = [...kept, ...uploaded];
-      const { data, error } = await supabase.rpc('submit_homework', { p_task: task.id, p_text: text, p_files: files });
+      const { data, error } = await supabase.rpc('submit_homework', { p_lesson: item.lessonId, p_batch: item.batchId, p_text: text, p_files: files });
       if (error) throw new Error(error.message);
       const gone = (sub?.files || []).filter((f) => !kept.some((k) => k.path === f.path)).map((f) => f.path);
       if (gone.length) await supabase.storage.from('materials').remove(gone);
@@ -129,7 +129,7 @@ export function HomeworkForm({ task, sub, userId, onSaved }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }}><HwChip status={sub?.status || 'none'} />{sub?.submitted_at ? <span style={{ fontSize: '13px', color: '#5C677E', fontWeight: '700' }}>Sent {new Date(sub.submitted_at).toLocaleString('en-CA', { dateStyle: 'medium', timeStyle: 'short' })}</span> : null}</div>
-      {task.note ? <p style={{ color: '#415276', fontSize: '14px' }}><b style={{ color: '#0E2350' }}>Instructions:</b> {task.note}</p> : null}
+      <p style={{ color: '#415276', fontSize: '14px' }}>Do the exercise PDF, then send your work here: a PDF, photos of your notebook, a voice recording or a typed answer.</p>
       {sub && (sub.status === 'reviewed' || sub.status === 'redo') ? (
         <div style={{ ...box, background: sub.status === 'redo' ? '#FBEAEB' : '#E6F4EA' }}>
           <p style={{ fontWeight: '800', color: sub.status === 'redo' ? '#A81E2C' : '#1E7A3C' }}>{sub.status === 'redo' ? 'Your teacher asked you to redo it' : 'Your teacher reviewed it'}</p>

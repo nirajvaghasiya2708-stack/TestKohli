@@ -20,7 +20,7 @@ import AdminSettings from './AdminSettings.jsx';
 // Tabs use the prototype's labels and order; Overview, Students, Inbox and Settings are extra screens the live site needs.
 const TABS = {
   student: [['', 'My course', StudentHome], ['tasks', 'Daily tasks', StudentHome], ['library', 'Course library', StudentHome], ['account', 'My account', Account]],
-  tutor: [['library', 'Course library (A1–B2)', StaffLibrary, 'lib'], ['tasks', 'Daily tasks', StaffTasks, 'tasks'], ['homework', 'Homework', StaffHomework, 'tasks'], ['zoom', 'Zoom class', StaffZoom, 'zoom'], ['', 'My batch', StaffBatches], ['account', 'My account', Account]],
+  tutor: [['library', 'Course library (A1–B2)', StaffLibrary, 'lib'], ['tasks', 'Daily tasks', StaffTasks, 'tasks'], ['homework', 'Homework', StaffHomework, 'hw'], ['zoom', 'Zoom class', StaffZoom, 'zoom'], ['', 'My batch', StaffBatches], ['account', 'My account', Account]],
   admin: [['', 'Overview', AdminOverview], ['library', 'Course library (A1–B2)', StaffLibrary], ['tasks', 'Daily tasks', StaffTasks], ['homework', 'Homework', StaffHomework], ['zoom', 'Zoom class', StaffZoom], ['batches', 'Batches & seats', StaffBatches],
     ['consultations', '1:1 consultations', AdminConsult], ['team', 'Team & access', AdminTeam], ['students', 'Students', AdminStudents],
     ['inbox', 'Inbox', AdminInbox], ['settings', 'Settings', AdminSettings], ['account', 'My account', Account]],
@@ -65,7 +65,7 @@ export default function Portal({ tab }) {
   else if (!profile) body = <Notice title="Almost there" text="We couldn't load your profile. Please refresh the page or log in again." onLogout={signOut} />;
   else if (profile.suspended) body = <Notice title="Account suspended" text="Your account is paused right now. Please contact French with Kohli on WhatsApp or by email to sort it out." onLogout={signOut} />;
   else {
-    const PERM = { lib: ['library', 'upload'], tasks: ['tasks'], zoom: ['zoom'] };
+    const PERM = { lib: ['library', 'upload'], tasks: ['tasks'], hw: ['library', 'tasks'], zoom: ['zoom'] };
     const tabs = (TABS[role] || TABS.student).filter((t) => !t[3] || PERM[t[3]].some((k) => staff?.perms?.[k]));
     const current = tabs.find(([k]) => k === tab) || tabs[0];
     const Page = current[2];
